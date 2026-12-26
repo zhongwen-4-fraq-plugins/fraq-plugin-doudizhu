@@ -89,3 +89,21 @@ test('用户轮到叫地主、加倍和出牌时收到对应操作提示', async
   );
   game.dispose();
 });
+
+
+test('真人出牌后撤回上一条牌消息，并保留最新牌消息序号', async () => {
+  const { PlayedMessageTracker } = await import('../src/played-message.js');
+  const tracker = new PlayedMessageTracker();
+  const recalled: number[] = [];
+  const recall = async (messageSeq: number) => {
+    recalled.push(messageSeq);
+  };
+
+  await tracker.record(1, 10, false, recall);
+  await tracker.record(1, 11, true, recall);
+  await tracker.record(1, 12, false, recall);
+  await tracker.record(1, 13, true, recall);
+
+  assert.deepEqual(recalled, [10, 12]);
+  tracker.clear(1);
+});

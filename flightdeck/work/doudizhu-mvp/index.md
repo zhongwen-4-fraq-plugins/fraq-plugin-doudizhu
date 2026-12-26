@@ -4,6 +4,8 @@
 
 ## Progress
 
+- 真人成功出牌后，插件会撤回该房间上一条出牌消息；每个房间独立记录消息序号，并在结束或超时后清除。撤回失败会记录错误但保留当前出牌消息。
+
 - 每次轮到真人操作时，群内会 @ 真人并显示当前阶段可用命令；加倍提示为 `[加倍/不加倍/超级加倍]`，出牌与叫地主阶段也分别给出提示。插件集成测试确认 mention 和加倍指令文案。
 
 - 机器人叫地主现在先独立随机决定叫或不叫；选择叫时仍使用原有手牌强度评分，并且不会低于当前最高叫分。新增固定随机源测试覆盖两种选择和最高分限制。
@@ -46,7 +48,7 @@
 - 在已连接的 Milky 真实群聊中验证中文路由、群聊指令、出牌图片及手牌私聊。
 - The `0.1.4` runtime was smoke-started through Fraq, loaded `doudizhu`, and connected its Milky WebSocket; the temporary process was stopped cleanly. Still verify `/结束游戏` and the prompt in a real group game.
 - 在真实环境验证私聊：机器人需要和玩家是好友，非好友时确认群内兜底提示是否清楚。
-- 机器人已支持随机叫地主／不叫；每次轮到真人操作时也会 @ 真人并附当前阶段的可用命令。继续根据真实牌局反馈完善飞机带翅膀、机器人策略和真人 PK 扩展接口。
+- 机器人已支持随机叫地主／不叫；每次轮到真人操作时会 @ 真人并附当前阶段命令；真人出牌后会撤回上一条出牌消息。继续根据真实牌局反馈完善飞机带翅膀、机器人策略和真人 PK 扩展接口。
 - 真实环境启动前确认 `fraq.yml` 同时启用 `kysely` 与 `doudizhu`，并确认 `sqliteUrl` 指向持久化位置。
 - `fraq install` alone does not regenerate the CLI's `app/package.json`; `fraq start` synced the version lock, regenerated the app, installed `0.1.4`, and completed the runtime smoke check.
 - 继续用真实牌局验证四带二与飞机带翅膀的用户输入体验，必要时再明确不同地区规则差异。
