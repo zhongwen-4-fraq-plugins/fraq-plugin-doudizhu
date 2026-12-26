@@ -276,7 +276,8 @@ export class DoudizhuGame {
       const playerIndex = this.currentPlayer;
       const player = this.players[playerIndex]!;
       if (this.phase === 'bidding') {
-        const bid = botBid(player);
+        const random = this.options.random ?? Math.random;
+        const bid = random() < 0.5 ? 0 : botBid(player);
         this.applyBid(playerIndex, bid !== 0 && bid <= this.highestBid ? 0 : bid, events);
       } else if (this.phase === 'doubling') {
         this.applyDouble(playerIndex, botDouble(player), events);

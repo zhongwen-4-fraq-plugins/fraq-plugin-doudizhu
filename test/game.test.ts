@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { createDeck } from '../src/cards.js';
 import { DoudizhuGame, RoomManager } from '../src/game.js';
 
 test('连续三轮无人叫地主后随机选择地主', async () => {
@@ -43,4 +44,28 @@ test('房间超时后自动回收并触发回调', async () => {
   await new Promise((resolve) => setTimeout(resolve, 60));
   assert.equal(expired, 1);
   assert.equal(manager.list().length, 0);
+});
+
+test('机器人随机选择叫地主或不叫', async () => {
+  const deck = createDeck();
+  const makeGame = (random: () => number) => {
+    const game = new DoudizhuGame('100', '测试玩家', { timeoutMs: 10_000, random });
+    game.players[1].hand = [deck.find((card) => card.rank === 'A')!];
+    game.players[2].hand = [deck.find((card) => card.rank === '2')!];
+    return game;
+  };
+
+  const passingGame = makeGame(() => 0.1);
+  await passingGame.begin();
+  const passEvents = await passingGame.act('100', { type: 'bid', level: 0 });
+  assert.equal(passEvents.some((event) => event.type === 'message' && event.text === '机器人甲不叫。'), true);
+  assert.equal(passEvents.some((event) => event.type === 'message' && event.text === '机器人乙不叫。'), true);
+  passingGame.dispose();
+
+  const biddingGame = makeGame(() => 0.9);
+  await biddingGame.begin();
+  const bidEvents = await biddingGame.act('100', { type: 'bid', level: 0 });
+  assert.equal(bidEvents.some((event) => event.type === 'message' && event.text === '机器人甲1分。'), true);
+  assert.equal(bidEvents.some((event) => event.type === 'message' && event.text === '机器人乙不叫。'), true);
+  biddingGame.dispose();
 });

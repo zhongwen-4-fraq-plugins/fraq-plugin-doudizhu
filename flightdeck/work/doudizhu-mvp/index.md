@@ -4,6 +4,9 @@
 
 ## Progress
 
+- 机器人叫地主现在先独立随机决定叫或不叫；选择叫时仍使用原有手牌强度评分，并且不会低于当前最高叫分。新增固定随机源测试覆盖两种选择和最高分限制。
+
+
 - Outbound hand, revealed-card, and played-card images are now sorted from high to low in `CardImageRenderer`; game state remains ascending for rule evaluation. Added a regression test for the display sort.
 - Release `0.1.3` was the prior release; `v0.1.4` is now published and latest, including `结束游戏` and the ordered post-deal prompt with a real mention. GitHub workflow passed, npm `latest` is `0.1.4` with provenance, and `v0.1.4` is signed.
 - Tests, type check, and build passed before publishing `0.1.4`.
@@ -41,7 +44,7 @@
 - 在已连接的 Milky 真实群聊中验证中文路由、群聊指令、出牌图片及手牌私聊。
 - The `0.1.4` runtime was smoke-started through Fraq, loaded `doudizhu`, and connected its Milky WebSocket; the temporary process was stopped cleanly. Still verify `/结束游戏` and the prompt in a real group game.
 - 在真实环境验证私聊：机器人需要和玩家是好友，非好友时确认群内兜底提示是否清楚。
-- 根据实际牌局反馈完善飞机带翅膀、机器人策略和真人 PK 扩展接口。
+- 机器人叫地主已加入随机叫／不叫决策并通过测试；继续根据真实牌局反馈完善飞机带翅膀、机器人策略和真人 PK 扩展接口。
 - 真实环境启动前确认 `fraq.yml` 同时启用 `kysely` 与 `doudizhu`，并确认 `sqliteUrl` 指向持久化位置。
 - `fraq install` alone does not regenerate the CLI's `app/package.json`; `fraq start` synced the version lock, regenerated the app, installed `0.1.4`, and completed the runtime smoke check.
 - 继续用真实牌局验证四带二与飞机带翅膀的用户输入体验，必要时再明确不同地区规则差异。
