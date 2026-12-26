@@ -45,8 +45,8 @@ export function createDeck(): Card[] {
     }
   }
   cards.push(
-    { id: 'Joker-SJ', suit: 'Joker', rank: 'SJ', value: RANK_VALUES.SJ, label: '小王', imageName: 'JOKER-A.png' },
-    { id: 'Joker-BJ', suit: 'Joker', rank: 'BJ', value: RANK_VALUES.BJ, label: '大王', imageName: 'JOKER-B.png' },
+    { id: 'Joker-SJ', suit: 'Joker', rank: 'SJ', value: RANK_VALUES.SJ, label: '小王', imageName: 'JOKER-B.png' },
+    { id: 'Joker-BJ', suit: 'Joker', rank: 'BJ', value: RANK_VALUES.BJ, label: '大王', imageName: 'JOKER-A.png' },
   );
   return cards;
 }

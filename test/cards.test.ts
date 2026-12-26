@@ -25,6 +25,8 @@ test('支持中文大小王别名和基础牌型比较', () => {
   assert.equal(rocket?.kind, 'rocket');
   assert.equal(pair?.kind, 'pair');
   assert.equal(canBeat(rocket!, pair), true);
+  assert.equal(canBeat(analyzePlay(takeCardsFromHand(hand, '大王'))!, analyzePlay(takeCardsFromHand(hand, '小王'))!), true);
+  assert.equal(canBeat(analyzePlay(takeCardsFromHand(hand, '小王'))!, analyzePlay(takeCardsFromHand(hand, '大王'))!), false);
 });
 
 test('展示手牌按牌面从高到低排列', () => {
@@ -33,6 +35,8 @@ test('展示手牌按牌面从高到低排列', () => {
     sortCardsDescending(cards).map((card) => card.rank),
     ['BJ', 'SJ', '2', 'A', '3'],
   );
+  assert.equal(cards.find((card) => card.rank === 'BJ')?.imageName, 'JOKER-A.png');
+  assert.equal(cards.find((card) => card.rank === 'SJ')?.imageName, 'JOKER-B.png');
 });
 
 test('顺子和连对使用经典点数边界', () => {
