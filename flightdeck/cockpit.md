@@ -12,7 +12,8 @@ Focus: 把斗地主插件接到真实协议端验证群聊行为，重点是手�
 - Release `0.1.4` completed with signed tag, successful workflow and npm provenance. `v0.1.5` is signed and pushed, GitHub workflow succeeded, npm `0.1.5` has SLSA provenance, and `my-fraq-app/app` resolves the local linked package at `0.1.5`.
 - Release `0.1.4` is published with `结束游戏` and the post-deal @-player bidding guide; `my-fraq-app/app` resolves `0.1.4`, and Fraq loaded the plugin while connected to Milky. The temporary smoke instance has been stopped.
 - 下一步在真实群聊验证 `/结束游戏`、发牌/叫地主提示、出牌图片、私聊发牌和好友限制兜底。
-- 机器人已支持随机叫地主／不叫，轮到真人操作时会 @ 真人并显示对应命令；群内上一手出牌消息及更新手牌前的旧私聊手牌都会撤回。继续真实牌局验证并完善飞机带翅膀、机器人策略和真人 PK 扩展。
+- 机器人已支持随机叫地主／不叫，轮到真人操作时会 @ 真人并显示对应命令；群内上一手出牌消息及更新手牌前的旧私聊手牌都会撤回。
+- `0.1.6` 发布提交与签名标签待推送，随后更新 my-fraq-app 的本地插件链接。
 
 ## Open questions
 
