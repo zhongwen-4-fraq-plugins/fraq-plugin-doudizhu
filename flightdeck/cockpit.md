@@ -1,6 +1,6 @@
 # Cockpit — fraq-plugin-doudizhu
 
-Focus: 把斗地主插件接到真实协议端验证群聊行为，重点是手牌只走私聊、明牌只在群里公开。
+Focus: 完成人机斗地主阵营策略并保持群聊/私聊交互回归，重点验证农民辅助队友和地主普通出牌。
 
 ## In flight
 
@@ -13,7 +13,7 @@ Focus: 把斗地主插件接到真实协议端验证群聊行为，重点是手�
 - Release `0.1.4` is published with `结束游戏` and the post-deal @-player bidding guide; `my-fraq-app/app` resolves `0.1.4`, and Fraq loaded the plugin while connected to Milky. The temporary smoke instance has been stopped.
 - 下一步在真实群聊验证 `/结束游戏`、发牌/叫地主提示、出牌图片、私聊发牌和好友限制兜底。
 - 机器人已支持随机叫地主／不叫，轮到真人操作时会 @ 真人并显示对应命令；群内上一手出牌消息及更新手牌前的旧私聊手牌都会撤回。
-- 撤回及大小王图片对应修复待提交；完成后更新本地运行实例并验证出牌后的私聊手牌替换。
+- 地主/农民 AI 辅助出牌策略已在 `bc959c9` 提交并补充单元测试；之后再做真实协议端验证。
 
 ## Open questions
 

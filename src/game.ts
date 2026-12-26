@@ -1,5 +1,6 @@
 import { Card, dealDeck, sortCards, takeCardsFromHand } from './cards';
-import { analyzePlay, canBeat, findAiPlay, Play } from './rules';
+import { analyzePlay, canBeat, Play } from './rules';
+import { findAiPlayForPlayer } from './ai';
 
 export type GamePhase = 'bidding' | 'doubling' | 'playing' | 'finished';
 export type PlayerKind = 'human' | 'bot';
@@ -284,7 +285,14 @@ export class DoudizhuGame {
       } else if (this.phase === 'doubling') {
         this.applyDouble(playerIndex, botDouble(player), events);
       } else if (this.phase === 'playing') {
-        const play = findAiPlay(player.hand, this.previousPlay);
+        const play = findAiPlayForPlayer(player.hand, {
+          playerIndex,
+          landlordIndex: this.landlordIndex,
+          players: this.players,
+          previousPlay: this.previousPlay,
+          lastPlayer: this.lastPlayer,
+          random: this.options.random,
+        });
         if (play) {
           this.applyPlay(playerIndex, play.cards.map((card) => card.label).join(' '), events);
         } else {

@@ -124,6 +124,12 @@ function generateBasicPlays(hand: readonly Card[]): Play[] {
   return plays;
 }
 
+export function findAiPlays(hand: readonly Card[], previous: Play | undefined): Play[] {
+  return generateBasicPlays(hand)
+    .filter((candidate) => canBeat(candidate, previous))
+    .sort((left, right) => left.cards.length - right.cards.length || left.mainValue - right.mainValue);
+}
+
 export function findAiPlay(hand: readonly Card[], previous: Play | undefined): Play | undefined {
-  return generateBasicPlays(hand).filter((candidate) => canBeat(candidate, previous)).sort((left, right) => left.cards.length - right.cards.length || left.mainValue - right.mainValue)[0];
+  return findAiPlays(hand, previous)[0];
 }
