@@ -4,7 +4,7 @@
 
 ## Progress
 
-- 已将包版本递增至 `0.1.5`，当前代码的测试、类型检查和构建均通过；准备创建发布提交与签名标签。
+- `0.1.5` 已通过测试、类型检查与构建；签名提交 `fd525bc` 和签名标签 `v0.1.5` 已推送。发布工作流 `51899193926` 成功，npm `0.1.5` 已发布且带 SLSA provenance；`my-fraq-app` 的外层链接与 `app/node_modules` 均解析本地 `0.1.5`，`versions.yml` 已同步。
 
 - 真人成功出牌后，插件会撤回该房间上一条出牌消息；每个房间独立记录消息序号，并在结束或超时后清除。撤回失败会记录错误但保留当前出牌消息。
 
@@ -50,7 +50,7 @@
 - 在已连接的 Milky 真实群聊中验证中文路由、群聊指令、出牌图片及手牌私聊。
 - The `0.1.4` runtime was smoke-started through Fraq, loaded `doudizhu`, and connected its Milky WebSocket; the temporary process was stopped cleanly. Still verify `/结束游戏` and the prompt in a real group game.
 - 在真实环境验证私聊：机器人需要和玩家是好友，非好友时确认群内兜底提示是否清楚。
-- 机器人已支持随机叫地主／不叫；每次轮到真人操作时会 @ 真人并附当前阶段命令；真人出牌后会撤回上一条出牌消息。继续根据真实牌局反馈完善飞机带翅膀、机器人策略和真人 PK 扩展接口。
+- `0.1.5` 发布完成；下一步继续真实群聊验证，之后根据牌局反馈完善飞机带翅膀、机器人策略和真人 PK 扩展接口。
 - 真实环境启动前确认 `fraq.yml` 同时启用 `kysely` 与 `doudizhu`，并确认 `sqliteUrl` 指向持久化位置。
 - `fraq install` alone does not regenerate the CLI's `app/package.json`; `fraq start` synced the version lock, regenerated the app, installed `0.1.4`, and completed the runtime smoke check.
 - 继续用真实牌局验证四带二与飞机带翅膀的用户输入体验，必要时再明确不同地区规则差异。
