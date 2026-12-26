@@ -7,7 +7,7 @@ export class PrivateHandMessageTracker {
     recall: (messageSeq: number) => Promise<void>,
   ): Promise<void> {
     const previousMessageSeq = this.messageSequences.get(userId);
-    this.messageSequences.set(userId, messageSeq);
     if (previousMessageSeq !== undefined) await recall(previousMessageSeq);
+    this.messageSequences.set(userId, messageSeq);
   }
 }

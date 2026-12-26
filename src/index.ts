@@ -3,7 +3,6 @@ import { KyselyService } from '@fraqjs/plugin-kysely';
 
 import { CardImageRenderer } from './card-image.js';
 import { type GameAction, type GameEvent, type Room, RoomManager } from './game.js';
-import { PlayedMessageTracker } from './played-message.js';
 import { PrivateHandMessageTracker } from './private-hand-message.js';
 import { doudizhuSchema, isRegistered, registerUser } from './registration.js';
 
@@ -29,7 +28,6 @@ export default definePlugin({
     const renderer = new CardImageRenderer({ imageDirectory: options.imageDirectory });
     const managers = new Map<number, RoomManager>();
     const roomSessions = new Map<number, Session>();
-    const playedMessages = new PlayedMessageTracker();
     const privateHandMessages = new PrivateHandMessageTracker();
 
     function getManager(groupId: number): RoomManager {
@@ -38,7 +36,6 @@ export default definePlugin({
       manager = new RoomManager(maxRooms, { timeoutMs: turnTimeoutMs }, async (room) => {
         const session = roomSessions.get(room.id);
         roomSessions.delete(room.id);
-        playedMessages.clear(room.id);
         if (session) await session.reply('本局因操作超时已结束，房间已释放。');
       });
       managers.set(groupId, manager);
@@ -61,20 +58,13 @@ export default definePlugin({
       return { manager, room };
     }
 
-    async function replyEvents(session: Session, events: readonly GameEvent[], roomId: number, humanId: string): Promise<void> {
+    async function replyEvents(session: Session, events: readonly GameEvent[]): Promise<void> {
       for (const event of events) {
         if (event.type === 'hand') {
           await sendHandPrivately(session, event);
         } else if (event.type === 'played') {
           const image = await renderer.render(event.cards);
-          const result = await session.reply([textSegment(event.text), seg.image(image, { summary: '本轮出牌' })]);
-          try {
-            await playedMessages.record(roomId, result.messageSeq, event.playerId === humanId, async (messageSeq) => {
-              await ctx.client.recall_group_message({ group_id: session.raw.peer_id, message_seq: messageSeq });
-            });
-          } catch (error) {
-            ctx.logger.error('斗地主上一手牌消息撤回失败', error);
-          }
+          await session.reply([textSegment(event.text), seg.image(image, { summary: '本轮出牌' })]);
         } else if (event.type === 'turn') {
           const userId = Number(event.playerId);
           if (Number.isSafeInteger(userId)) {
@@ -124,11 +114,10 @@ export default definePlugin({
       if (!target) return;
       try {
         const events = await target.room.game.act(String(session.raw.sender_id), action);
-        await replyEvents(session, events, target.room.id, target.room.humanId);
+        await replyEvents(session, events);
         if (target.room.game.phase === 'finished') {
           target.manager.remove(target.room.id);
           roomSessions.delete(target.room.id);
-          playedMessages.clear(target.room.id);
         }
       } catch (error) {
         await session.reply(error instanceof Error ? error.message : '操作失败，请稍后再试。');
@@ -177,7 +166,7 @@ export default definePlugin({
               : String(userId);
           const room = manager.create(String(userId), senderName);
           roomSessions.set(room.id, session);
-          await replyEvents(session, await room.game.begin(), room.id, room.humanId);
+          await replyEvents(session, await room.game.begin());
         } catch (error) {
           await session.reply(error instanceof Error ? error.message : '创建房间失败，请稍后再试。');
         }
@@ -191,7 +180,6 @@ export default definePlugin({
         if (!target) return;
         target.manager.remove(target.room.id);
         roomSessions.delete(target.room.id);
-        playedMessages.clear(target.room.id);
         await session.reply('你已退出本局，房间已释放。发送“开始斗地主”可重新开局。');
       });
 

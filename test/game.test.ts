@@ -91,21 +91,20 @@ test('用户轮到叫地主、加倍和出牌时收到对应操作提示', async
 });
 
 
-test('真人出牌后撤回上一条牌消息，并保留最新牌消息序号', async () => {
-  const { PlayedMessageTracker } = await import('../src/played-message.js');
-  const tracker = new PlayedMessageTracker();
-  const recalled: number[] = [];
-  const recall = async (messageSeq: number) => {
-    recalled.push(messageSeq);
-  };
+test('真人出牌后发送更新后的私聊手牌', async () => {
+  const game = new DoudizhuGame('100', '测试玩家', { timeoutMs: 10_000, random: () => 0.9 });
+  game.phase = 'playing';
+  game.currentPlayer = 0;
+  const previousHandSize = game.players[0].hand.length;
+  const card = game.players[0].hand[0]!;
 
-  await tracker.record(1, 10, false, recall);
-  await tracker.record(1, 11, true, recall);
-  await tracker.record(1, 12, false, recall);
-  await tracker.record(1, 13, true, recall);
+  const events = await game.act('100', { type: 'play', cards: card.label });
+  const handEvent = events.find((event) => event.type === 'hand' && event.playerId === '100');
 
-  assert.deepEqual(recalled, [10, 12]);
-  tracker.clear(1);
+  if (!handEvent || handEvent.type !== 'hand') throw new Error('真人出牌后未发送更新手牌事件');
+  assert.equal(handEvent.cards.length, previousHandSize - 1);
+  assert.equal(handEvent.cards.some((item) => item.id === card.id), false);
+  game.dispose();
 });
 
 
@@ -123,4 +122,18 @@ test('发出更新后的手牌后撤回上一条私聊手牌', async () => {
   await tracker.replace('100', 22, recall);
 
   assert.deepEqual(recalled, [20, 21]);
+
+  const retryTracker = new PrivateHandMessageTracker();
+  const retryAttempts: number[] = [];
+  await retryTracker.replace('300', 40, recall);
+  await assert.rejects(() =>
+    retryTracker.replace('300', 41, async (messageSeq) => {
+      retryAttempts.push(messageSeq);
+      throw new Error('撤回失败');
+    }),
+  );
+  await retryTracker.replace('300', 42, async (messageSeq) => {
+    retryAttempts.push(messageSeq);
+  });
+  assert.deepEqual(retryAttempts, [40, 40]);
 });

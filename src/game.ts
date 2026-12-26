@@ -267,6 +267,9 @@ export class DoudizhuGame {
       events.push({ type: 'finished', winnerId: player.id, text: `${playerLabel(player)}获胜！本局倍率 ${this.multiplier}。` });
       return;
     }
+    if (player.kind === 'human') {
+      events.push({ type: 'hand', playerId: player.id, cards: player.hand, text: '你的手牌' });
+    }
     this.currentPlayer = nextPlayer(playerIndex);
   }
 
