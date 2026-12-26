@@ -107,3 +107,20 @@ test('真人出牌后撤回上一条牌消息，并保留最新牌消息序号',
   assert.deepEqual(recalled, [10, 12]);
   tracker.clear(1);
 });
+
+
+test('发出更新后的手牌后撤回上一条私聊手牌', async () => {
+  const { PrivateHandMessageTracker } = await import('../src/private-hand-message.js');
+  const tracker = new PrivateHandMessageTracker();
+  const recalled: number[] = [];
+  const recall = async (messageSeq: number) => {
+    recalled.push(messageSeq);
+  };
+
+  await tracker.replace('100', 20, recall);
+  await tracker.replace('100', 21, recall);
+  await tracker.replace('200', 30, recall);
+  await tracker.replace('100', 22, recall);
+
+  assert.deepEqual(recalled, [20, 21]);
+});

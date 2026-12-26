@@ -4,6 +4,7 @@ import { KyselyService } from '@fraqjs/plugin-kysely';
 import { CardImageRenderer } from './card-image.js';
 import { type GameAction, type GameEvent, type Room, RoomManager } from './game.js';
 import { PlayedMessageTracker } from './played-message.js';
+import { PrivateHandMessageTracker } from './private-hand-message.js';
 import { doudizhuSchema, isRegistered, registerUser } from './registration.js';
 
 export interface DoudizhuOptions {
@@ -29,6 +30,7 @@ export default definePlugin({
     const managers = new Map<number, RoomManager>();
     const roomSessions = new Map<number, Session>();
     const playedMessages = new PlayedMessageTracker();
+    const privateHandMessages = new PrivateHandMessageTracker();
 
     function getManager(groupId: number): RoomManager {
       let manager = managers.get(groupId);
@@ -98,10 +100,19 @@ export default definePlugin({
       if (!Number.isSafeInteger(userId)) return;
       const image = await renderer.render(event.cards);
       try {
-        await ctx.client.send_private_message({
+        const result = await ctx.client.send_private_message({
           user_id: userId,
           message: [textSegment(event.text), seg.image(image, { summary: event.text })],
         });
+        if (Number.isSafeInteger(result.message_seq)) {
+          try {
+            await privateHandMessages.replace(event.playerId, result.message_seq, async (messageSeq) => {
+              await ctx.client.recall_private_message({ user_id: userId, message_seq: messageSeq });
+            });
+          } catch (error) {
+            ctx.logger.error('斗地主上一条私聊手牌撤回失败', error);
+          }
+        }
       } catch (error) {
         ctx.logger.error('斗地主手牌私聊发送失败', error);
         await session.reply('手牌私聊发送失败，请先加机器人为好友，再发送「开始斗地主」。');
