@@ -134,7 +134,7 @@ export class DoudizhuGame {
         type: 'message',
         text: '对局开始，手牌已发送，发送 [明牌] 可公开手牌\n开始叫地主环节，',
         mentionPlayerId: this.players[0].id,
-        textAfterMention: ' 你可以发送 [叫地主/不叫] 进行操作',
+        textAfterMention: ' 请选择是否叫地主 [叫地主/不叫]',
       },
     ];
     return this.advanceBots(events, false);
@@ -229,7 +229,6 @@ export class DoudizhuGame {
       this.lastPlayer = undefined;
       this.passCount = 0;
       events.push({ type: 'message', text: `加倍阶段结束，${playerLabel(this.players[this.currentPlayer])}先出牌。` });
-      events.push({ type: 'turn', playerId: this.players[this.currentPlayer].id, text: '轮到你出牌。' });
       return;
     }
     this.currentPlayer = nextPlayer(playerIndex);
@@ -292,9 +291,19 @@ export class DoudizhuGame {
       this.resetTimeout();
     }
     if (includeTurnPrompt && this.phase !== 'finished') {
-      events.push({ type: 'turn', playerId: this.players[this.currentPlayer]!.id, text: `轮到${playerLabel(this.players[this.currentPlayer])}操作。` });
+      const player = this.players[this.currentPlayer]!;
+      if (player.kind === 'human') {
+        events.push({ type: 'turn', playerId: player.id, text: this.turnPrompt() });
+      }
     }
     return events;
+  }
+
+  private turnPrompt(): string {
+    if (this.phase === 'bidding') return '请选择是否叫地主 [叫地主/不叫]';
+    if (this.phase === 'doubling') return '请选择你的加倍方式 [加倍/不加倍/超级加倍]';
+    if (this.previousPlay) return '请选择出牌或不要 [出牌 牌面/要不起]';
+    return '请选择出牌 [出牌 牌面]';
   }
 
   private resetTimeout(): void {

@@ -101,8 +101,15 @@ test('注册信息写入 Kysely 数据库并在重启后保留', async () => {
         groupMessages[0]?.message.find((segment) => segment.type === 'mention')?.data,
         { user_id: USER_ID },
       );
-      assert.equal(groupMessages[0]?.message[2]?.data?.text, ' 你可以发送 [叫地主/不叫] 进行操作');
+      assert.equal(groupMessages[0]?.message[2]?.data?.text, ' 请选择是否叫地主 [叫地主/不叫]');
       assert.doesNotMatch(textOf(groupMessages), /轮到你操作/);
+
+      calls.length = 0;
+      await send('叫地主');
+      await waitFor(() => sentMessages(calls, 'send_group_message').length >= 3);
+      const turnPrompt = sentMessages(calls, 'send_group_message').at(-1)!;
+      assert.deepEqual(turnPrompt.message[0]?.data, { user_id: USER_ID });
+      assert.equal(turnPrompt.message[1]?.data?.text, ' 请选择你的加倍方式 [加倍/不加倍/超级加倍]');
 
       calls.length = 0;
       await send('明牌');

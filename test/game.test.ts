@@ -69,3 +69,23 @@ test('机器人随机选择叫地主或不叫', async () => {
   assert.equal(bidEvents.some((event) => event.type === 'message' && event.text === '机器人乙不叫。'), true);
   biddingGame.dispose();
 });
+
+test('用户轮到叫地主、加倍和出牌时收到对应操作提示', async () => {
+  const game = new DoudizhuGame('100', '测试玩家', { timeoutMs: 10_000, random: () => 0.9 });
+  await game.begin();
+
+  const doublingEvents = await game.act('100', { type: 'bid', level: 3 });
+  assert.equal(
+    doublingEvents.some(
+      (event) => event.type === 'turn' && event.playerId === '100' && event.text === '请选择你的加倍方式 [加倍/不加倍/超级加倍]',
+    ),
+    true,
+  );
+
+  const playingEvents = await game.act('100', { type: 'double', level: 0 });
+  assert.equal(
+    playingEvents.some((event) => event.type === 'turn' && event.playerId === '100' && event.text === '请选择出牌 [出牌 牌面]'),
+    true,
+  );
+  game.dispose();
+});
