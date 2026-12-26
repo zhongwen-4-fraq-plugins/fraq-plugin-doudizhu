@@ -166,6 +166,11 @@ export default definePlugin({
               : String(userId);
           const room = manager.create(String(userId), senderName);
           roomSessions.set(room.id, session);
+          const botHands = room.game.players
+            .filter((player) => player.kind === 'bot')
+            .map((player) => `${player.name}: ${player.hand.map((card) => card.label).join(' ')}`)
+            .join('；');
+          ctx.logger.info(`斗地主机器人手牌（房间 ${room.id}）：${botHands}`);
           await replyEvents(session, await room.game.begin());
         } catch (error) {
           await session.reply(error instanceof Error ? error.message : '创建房间失败，请稍后再试。');

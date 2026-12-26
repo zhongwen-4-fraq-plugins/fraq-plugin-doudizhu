@@ -50,8 +50,9 @@ async function withDatabaseContext(
   databasePath: string,
   run: (ctx: ReturnType<typeof createMockContext>) => Promise<void>,
   turnTimeoutMs = 1_000,
+  logMessages: string[] = [],
 ): Promise<void> {
-  const ctx = createMockContext();
+  const ctx = createMockContext({ logHandler: ({ message }) => logMessages.push(message) });
   ctx.install(KyselyPlugin, { sqliteUrl: databasePath, autoVacuum: { enabled: false } });
   ctx.install(DoudizhuPlugin, { turnTimeoutMs });
   await ctx.start();
@@ -66,6 +67,7 @@ test('注册信息写入 Kysely 数据库并在重启后保留', async () => {
   const directory = mkdtempSync(join(tmpdir(), 'fraq-doudizhu-'));
   const databasePath = join(directory, 'players.sqlite');
   try {
+    const logMessages: string[] = [];
     await withDatabaseContext(databasePath, async (ctx) => {
       const calls = ctx.mock.apiCalls;
       const send = (text: string) => ctx.mock.receiveGroup({ groupId: GROUP_ID, userId: USER_ID }, inmsg`${text}`);
@@ -87,6 +89,10 @@ test('注册信息写入 Kysely 数据库并在重启后保留', async () => {
       await waitFor(
         () => sentMessages(calls, 'send_private_message').length > 0 && textOf(sentMessages(calls, 'send_group_message')).includes('开始叫地主环节'),
       );
+
+      const botHandsLog = logMessages.find((message) => message.includes('斗地主机器人手牌'));
+      assert.match(botHandsLog ?? '', /机器人甲: (?:.+ )+.+；机器人乙: (?:.+ )+.+/);
+      assert.equal((botHandsLog?.match(/机器人(?:甲|乙):/g) ?? []).length, 2);
 
       const hands = sentMessages(calls, 'send_private_message');
       const groupMessages = sentMessages(calls, 'send_group_message');
@@ -118,7 +124,7 @@ test('注册信息写入 Kysely 数据库并在重启后保留', async () => {
       assert.match(textOf(sentMessages(calls, 'send_group_message')), /明牌/);
 
       await waitFor(() => textOf(sentMessages(calls, 'send_group_message')).includes('超时'));
-    });
+    }, 1_000, logMessages);
 
     await withDatabaseContext(databasePath, async (ctx) => {
       const calls = ctx.mock.apiCalls;
