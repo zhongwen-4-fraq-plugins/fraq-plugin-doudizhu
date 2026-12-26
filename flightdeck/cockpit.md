@@ -13,7 +13,7 @@ Focus: 完成人机斗地主阵营策略并保持群聊/私聊交互回归，重
 - Release `0.1.4` is published with `结束游戏` and the post-deal @-player bidding guide; `my-fraq-app/app` resolves `0.1.4`, and Fraq loaded the plugin while connected to Milky. The temporary smoke instance has been stopped.
 - 下一步在真实群聊验证 `/结束游戏`、发牌/叫地主提示、出牌图片、私聊发牌和好友限制兜底。
 - 机器人已支持随机叫地主／不叫，轮到真人操作时会 @ 真人并显示对应命令；群内上一手出牌消息及更新手牌前的旧私聊手牌都会撤回。
-- 地主/农民 AI 辅助出牌策略已在 `57d4fb2` 提交；本轮准备发布 `0.1.7`。
+- 地主/农民 AI 辅助出牌策略已发布为 `v0.1.7`：签名标签已推送，GitHub workflow `51917080254` 成功，npm latest 与 `my-fraq-app/app` 安装版本均为 `0.1.7`。
 
 ## Open questions
 
