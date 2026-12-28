@@ -131,14 +131,8 @@ export class DoudizhuGame {
   async begin(): Promise<GameEvent[]> {
     const events: GameEvent[] = [
       { type: 'hand', playerId: this.players[0].id, cards: this.players[0].hand, text: '你的手牌' },
-      {
-        type: 'message',
-        text: '对局开始，手牌已发送，发送 [明牌] 可公开手牌\n开始叫地主环节，',
-        mentionPlayerId: this.players[0].id,
-        textAfterMention: ' 请选择是否叫地主 [叫地主/不叫]',
-      },
     ];
-    return this.advanceBots(events, false);
+    return this.advanceBots(events);
   }
 
   async act(playerId: string, action: GameAction): Promise<GameEvent[]> {
@@ -198,7 +192,6 @@ export class DoudizhuGame {
           return;
         }
         this.currentPlayer = 0;
-        events.push({ type: 'message', text: `第 ${this.bidRound} 轮叫地主开始。` });
         return;
       }
       this.landlordIndex = bidder;
@@ -228,7 +221,6 @@ export class DoudizhuGame {
       this.previousPlay = undefined;
       this.lastPlayer = undefined;
       this.passCount = 0;
-      events.push({ type: 'message', text: `加倍阶段结束，${playerLabel(this.players[this.currentPlayer])}先出牌。` });
       return;
     }
     this.currentPlayer = nextPlayer(playerIndex);
@@ -243,7 +235,6 @@ export class DoudizhuGame {
       this.currentPlayer = this.lastPlayer!;
       this.previousPlay = undefined;
       this.passCount = 0;
-      events.push({ type: 'message', text: `两家都不要，${playerLabel(this.players[this.currentPlayer])}重新取得出牌权。` });
       return;
     }
     this.currentPlayer = nextPlayer(playerIndex);
