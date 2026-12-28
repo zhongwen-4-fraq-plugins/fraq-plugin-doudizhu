@@ -133,7 +133,9 @@ export class DoudizhuGame {
     const events: GameEvent[] = [
       { type: 'hand', playerId: this.players[0].id, cards: this.players[0].hand, text: '你的手牌' },
     ];
-    return this.advanceBots(events);
+    await this.advanceBots(events);
+    events.push({ type: 'bottom', cards: this.bottom });
+    return events;
   }
 
   async act(playerId: string, action: GameAction): Promise<GameEvent[]> {
@@ -207,7 +209,6 @@ export class DoudizhuGame {
     landlord.hand = sortCards([...landlord.hand, ...this.bottom]);
     this.phase = 'doubling';
     this.currentPlayer = 0;
-    events.push({ type: 'bottom', cards: this.bottom });
     events.push({ type: 'hand', playerId: this.players[0].id, cards: this.players[0].hand, text: '你的地主手牌' });
   }
 

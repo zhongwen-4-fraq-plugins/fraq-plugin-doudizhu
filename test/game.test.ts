@@ -72,11 +72,14 @@ test('机器人随机选择叫地主或不叫', async () => {
 
 test('用户轮到叫地主、加倍和出牌时收到对应操作提示', async () => {
   const game = new DoudizhuGame('100', '测试玩家', { timeoutMs: 10_000, random: () => 0.9 });
-  await game.begin();
+  const beginEvents = await game.begin();
+  const biddingPromptIndex = beginEvents.findIndex((event) => event.type === 'turn');
+  const bottomIndex = beginEvents.findIndex((event) => event.type === 'bottom');
+  const bottomEvent = beginEvents[bottomIndex];
+  assert.equal(biddingPromptIndex >= 0 && bottomIndex > biddingPromptIndex, true);
+  assert.equal(bottomEvent?.type === 'bottom' && bottomEvent.cards.length, 3);
 
   const doublingEvents = await game.act('100', { type: 'bid', level: 3 });
-  const bottomEvent = doublingEvents.find((event) => event.type === 'bottom');
-  assert.equal(bottomEvent?.type === 'bottom' && bottomEvent.cards.length, 3);
   assert.equal(
     doublingEvents.some(
       (event) => event.type === 'turn' && event.playerId === '100' && event.text === '请选择你的加倍方式 [加倍/不加倍/超级加倍]',

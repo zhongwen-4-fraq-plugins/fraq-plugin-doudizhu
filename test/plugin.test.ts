@@ -87,7 +87,12 @@ test('注册信息写入 Kysely 数据库并在重启后保留', async () => {
       calls.length = 0;
       await send('开始斗地主');
       await waitFor(
-        () => sentMessages(calls, 'send_private_message').length > 0 && sentMessages(calls, 'send_group_message').some((message) => message.message[0]?.type === 'mention'),
+        () =>
+          sentMessages(calls, 'send_private_message').length > 0 &&
+          sentMessages(calls, 'send_group_message').some((message) => message.message[0]?.type === 'mention') &&
+          sentMessages(calls, 'send_group_message').some((message) =>
+            message.message.some((segment) => segment.type === 'image' && segment.data?.summary === '底牌'),
+          ),
       );
 
       const botHandsLog = logMessages.find((message) => message.includes('斗地主机器人手牌'));
@@ -100,14 +105,15 @@ test('注册信息写入 Kysely 数据库并在重启后保留', async () => {
       assert.equal(hands[0]?.user_id, USER_ID);
       assert.equal(imageCount(hands), 1);
       assert.match(textOf(hands), /手牌/);
-      assert.equal(imageCount(sentMessages(calls, 'send_group_message')), 0, '手牌图片不能发到群里');
+      assert.equal(imageCount(sentMessages(calls, 'send_group_message')), 1, '群内只发送底牌图片，不发送手牌图片');
       assert.equal(calls.findIndex((call) => call.endpoint === 'send_private_message') < calls.findIndex((call) => call.endpoint === 'send_group_message'), true);
-      assert.equal(groupMessages.length, 1);
+      assert.equal(groupMessages.length, 2);
       assert.deepEqual(
         groupMessages[0]?.message.find((segment) => segment.type === 'mention')?.data,
         { user_id: USER_ID },
       );
       assert.equal(groupMessages[0]?.message[1]?.data?.text, ' 请选择是否叫地主 [叫地主/不叫]');
+      assert.equal(groupMessages[1]?.message.some((segment) => segment.type === 'image' && segment.data?.summary === '底牌'), true);
       assert.doesNotMatch(textOf(groupMessages), /轮到你操作/);
 
       calls.length = 0;
@@ -122,12 +128,6 @@ test('注册信息写入 Kysely 数据库并在重启后保留', async () => {
         (message) => message.message[1]?.data?.text === ' 请选择你的加倍方式 [加倍/不加倍/超级加倍]',
       )!;
       assert.doesNotMatch(textOf(turnMessages), /成为地主，底牌已加入手牌/);
-      assert.equal(
-        sentMessages(calls, 'send_group_message').some((message) =>
-          message.message.some((segment) => segment.type === 'image' && segment.data?.summary === '底牌'),
-        ),
-        true,
-      );
       assert.deepEqual(turnPrompt.message[0]?.data, { user_id: USER_ID });
       assert.equal(turnPrompt.message[1]?.data?.text, ' 请选择你的加倍方式 [加倍/不加倍/超级加倍]');
 
