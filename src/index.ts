@@ -62,6 +62,9 @@ export default definePlugin({
       for (const event of events) {
         if (event.type === 'hand') {
           await sendHandPrivately(session, event);
+        } else if (event.type === 'bottom') {
+          const image = await renderer.render(event.cards, { gap: 12, padding: 12 });
+          await session.reply([textSegment('底牌'), seg.image(image, { summary: '底牌' })]);
         } else if (event.type === 'played') {
           const image = await renderer.render(event.cards);
           await session.reply([textSegment(event.text), seg.image(image, { summary: '本轮出牌' })]);

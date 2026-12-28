@@ -75,6 +75,8 @@ test('用户轮到叫地主、加倍和出牌时收到对应操作提示', async
   await game.begin();
 
   const doublingEvents = await game.act('100', { type: 'bid', level: 3 });
+  const bottomEvent = doublingEvents.find((event) => event.type === 'bottom');
+  assert.equal(bottomEvent?.type === 'bottom' && bottomEvent.cards.length, 3);
   assert.equal(
     doublingEvents.some(
       (event) => event.type === 'turn' && event.playerId === '100' && event.text === '请选择你的加倍方式 [加倍/不加倍/超级加倍]',

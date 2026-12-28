@@ -37,6 +37,7 @@ export type GameAction =
 export type GameEvent =
   | { type: 'message'; text: string; mentionPlayerId?: string; textAfterMention?: string }
   | { type: 'hand'; playerId: string; cards: Card[]; text: string }
+  | { type: 'bottom'; cards: Card[] }
   | { type: 'played'; playerId: string; cards: Card[]; text: string }
   | { type: 'turn'; playerId: string; text: string }
   | { type: 'finished'; winnerId: string; text: string }
@@ -206,6 +207,7 @@ export class DoudizhuGame {
     landlord.hand = sortCards([...landlord.hand, ...this.bottom]);
     this.phase = 'doubling';
     this.currentPlayer = 0;
+    events.push({ type: 'bottom', cards: this.bottom });
     events.push({ type: 'hand', playerId: this.players[0].id, cards: this.players[0].hand, text: '你的地主手牌' });
   }
 

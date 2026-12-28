@@ -15,7 +15,7 @@ const USER_ID = 80001;
 interface SentMessage {
   user_id?: number;
   group_id?: number;
-  message: { type: string; data?: { text?: string; user_id?: number } }[];
+  message: { type: string; data?: { text?: string; user_id?: number; summary?: string } }[];
 }
 
 interface ApiCall {
@@ -122,6 +122,12 @@ test('注册信息写入 Kysely 数据库并在重启后保留', async () => {
         (message) => message.message[1]?.data?.text === ' 请选择你的加倍方式 [加倍/不加倍/超级加倍]',
       )!;
       assert.doesNotMatch(textOf(turnMessages), /成为地主，底牌已加入手牌/);
+      assert.equal(
+        sentMessages(calls, 'send_group_message').some((message) =>
+          message.message.some((segment) => segment.type === 'image' && segment.data?.summary === '底牌'),
+        ),
+        true,
+      );
       assert.deepEqual(turnPrompt.message[0]?.data, { user_id: USER_ID });
       assert.equal(turnPrompt.message[1]?.data?.text, ' 请选择你的加倍方式 [加倍/不加倍/超级加倍]');
 
