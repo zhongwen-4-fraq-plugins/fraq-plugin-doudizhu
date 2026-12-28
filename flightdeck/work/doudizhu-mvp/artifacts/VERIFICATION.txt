@@ -1,0 +1,170 @@
+VERIFICATION: Robot play selection enhancement
+BRANCH/FIELD: main / AiPlayContext.preferMostCards; DoudizhuGame.advanceBots preferMostCards
+ARTIFACTS:
+- MODIFIED_FILE: D:\bot\fraq-plugin-doudizhu\flightdeck\work\doudizhu-mvp\artifacts\MODIFIED_FILE
+- DIFF_FILE: D:\bot\fraq-plugin-doudizhu\flightdeck\work\doudizhu-mvp\artifacts\DIFF_FILE
+- VERIFICATION.txt: D:\bot\fraq-plugin-doudizhu\flightdeck\work\doudizhu-mvp\artifacts\VERIFICATION.txt
+- ROLLBACK.sh: D:\bot\fraq-plugin-doudizhu\flightdeck\work\doudizhu-mvp\artifacts\ROLLBACK.sh
+
+BASELINE:
+COMMAND: pnpm test
+INPUT: detached baseline copy at HEAD a273fcf before current changes
+LITERAL OUTPUT:
+✓ Lockfile passes supply-chain policies (verified 69d ago)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +50
+++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 50, reused 50, downloaded 0, added 50, done
+.../sharp@0.34.5/node_modules/sharp install$ node install/check.js || npm run build
+.../sharp@0.34.5/node_modules/sharp install: Done
+
+dependencies:
++ @fraqjs/fraq 1.1.0
++ sharp 0.34.5
+
+devDependencies:
++ @biomejs/biome 2.5.9
++ @fraqjs/plugin-kysely 1.1.0
++ @fraqjs/plugin-mock 1.1.0
++ @types/node 24.13.3
++ tsdown 0.22.14
++ tsx 4.23.12
++ typescript 6.0.3
+
+Done in 934ms using pnpm v11.15.1
+$ tsx --test test/*.test.ts
+✔ 农民在辅助模式下不抢队友已经压住的牌 (10.4937ms)
+✔ 地主不会使用农民辅助策略 (0.3932ms)
+✔ 辅助队友时优先出能压住地主的最小单张 (0.2875ms)
+✔ 没有可用单张时辅助队友出最小对子，队友两张牌时仍优先对子 (0.316ms)
+✔ 17 张手牌拼接为可发送的 base64 图片 (148.5327ms)
+✔ 底牌图四周和牌间距均为 12 像素 (35.9252ms)
+✔ 牌堆包含 54 张唯一牌，发牌数量正确 (11.5768ms)
+✔ 支持中文大小王别名和基础牌型比较 (0.8185ms)
+✔ 展示手牌按牌面从高到低排列 (0.2021ms)
+✔ 顺子和连对使用经典点数边界 (0.5025ms)
+✔ 飞机机身连续且带牌数量匹配 (0.4348ms)
+✔ 支持四带两张单牌和四带两对 (0.238ms)
+✔ 同花色实体牌不能在一手出牌中重复使用 (0.1916ms)
+✔ 机器人可以跟出三带、飞机和四带牌型 (0.9188ms)
+✔ 连续三轮无人叫地主后随机选择地主 (10.0617ms)
+✔ 房间达到上限后拒绝创建，移除后可以复用 (0.7249ms)
+✔ 房间超时后自动回收并触发回调 (61.5625ms)
+✔ 机器人随机选择叫地主或不叫 (0.6667ms)
+✔ 用户轮到叫地主、加倍和出牌时收到对应操作提示 (0.4496ms)
+✔ 真人出牌后发送更新后的私聊手牌 (1.721ms)
+✔ 发出更新后的手牌后撤回上一条私聊手牌 (4.5731ms)
+(node:10424) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 注册信息写入 Kysely 数据库并在重启后保留 (2288.7792ms)
+✔ 结束游戏会释放房间，玩家可以重新开局 (273.6865ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3143.1488
+
+RESULT: 23 tests passed, 0 failed
+EXIT STATUS: 0
+
+MODIFIED:
+COMMAND: pnpm test
+INPUT: current working tree with the robot multi-card selection changes
+LITERAL OUTPUT:
+Already up to date
+Done in 215ms using pnpm v11.15.1
+$ tsx --test test/*.test.ts
+✔ 农民在辅助模式下不抢队友已经压住的牌 (10.921ms)
+✔ 地主不会使用农民辅助策略 (0.3721ms)
+✔ 辅助队友时优先出能压住地主的最小单张 (0.223ms)
+✔ 没有可用单张时辅助队友出最小对子，队友两张牌时仍优先对子 (0.2492ms)
+✔ 玩家要不起后机器人选择当前能出的最多张数牌型 (0.3276ms)
+✔ 17 张手牌拼接为可发送的 base64 图片 (141.4995ms)
+✔ 底牌图四周和牌间距均为 12 像素 (31.685ms)
+✔ 牌堆包含 54 张唯一牌，发牌数量正确 (13.2805ms)
+✔ 支持中文大小王别名和基础牌型比较 (0.7714ms)
+✔ 展示手牌按牌面从高到低排列 (0.1858ms)
+✔ 顺子和连对使用经典点数边界 (0.4462ms)
+✔ 飞机机身连续且带牌数量匹配 (0.5623ms)
+✔ 支持四带两张单牌和四带两对 (0.1926ms)
+✔ 同花色实体牌不能在一手出牌中重复使用 (0.0933ms)
+✔ 机器人可以跟出三带、飞机和四带牌型 (0.6219ms)
+✔ 连续三轮无人叫地主后随机选择地主 (10.0284ms)
+✔ 房间达到上限后拒绝创建，移除后可以复用 (0.7166ms)
+✔ 房间超时后自动回收并触发回调 (61.8528ms)
+✔ 机器人随机选择叫地主或不叫 (0.6574ms)
+✔ 用户轮到叫地主、加倍和出牌时收到对应操作提示 (0.4725ms)
+✔ 真人出牌后发送更新后的私聊手牌 (1.6867ms)
+✔ 发出更新后的手牌后撤回上一条私聊手牌 (4.6907ms)
+✔ 玩家要不起后机器人从所有可压牌型中出牌数最多的牌型 (0.5579ms)
+(node:12992) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 注册信息写入 Kysely 数据库并在重启后保留 (2258.0816ms)
+✔ 结束游戏会释放房间，玩家可以重新开局 (291.7579ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3009.8752
+
+RESULT: 25 tests passed, 0 failed
+EXIT STATUS: 0
+
+TYPE CHECK:
+COMMAND: pnpm check
+INPUT: current working tree
+LITERAL OUTPUT:
+Already up to date
+Done in 210ms using pnpm v11.15.1
+$ tsc --noEmit
+
+EXIT STATUS: 0
+
+BUILD:
+COMMAND: pnpm build
+INPUT: current working tree
+LITERAL OUTPUT:
+Already up to date
+Done in 211ms using pnpm v11.15.1
+$ tsdown
+ℹ tsdown v0.22.14 powered by rolldown v1.2.4
+ℹ config file: D:\bot\fraq-plugin-doudizhu\tsdown.config.ts
+ℹ entry: src/index.ts
+ℹ target: node22.13.0
+ℹ tsconfig: tsconfig.json
+ℹ Build start
+ℹ Cleaning 3 files
+ℹ dist\index.mjs    36.65 kB │ gzip: 9.55 kB
+ℹ dist\index.d.mts   3.92 kB │ gzip: 1.23 kB
+ℹ 2 files, total: 40.56 kB
+✔ Build complete in 606ms
+
+EXIT STATUS: 0
+
+DIFF CHECK:
+COMMAND: git diff --check
+INPUT: current working tree
+LITERAL OUTPUT:
+warning: in the working copy of 'test/ai.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test/game.test.ts', LF will be replaced by CRLF the next time Git touches it
+
+EXIT STATUS: 0
+
+ROLLBACK:
+COMMAND: D:\Git\bin\bash.exe D:\bot\fraq-plugin-doudizhu\flightdeck\work\doudizhu-mvp\artifacts\ROLLBACK.sh D:\bot\fraq-plugin-doudizhu\flightdeck\work\doudizhu-mvp\artifacts\rollback-copy
+INPUT: rollback-copy/MODIFIED_FILE differed from rollback-copy/MODIFIED_FILE.baseline
+LITERAL OUTPUT:
+rollback restored: D:\bot\fraq-plugin-doudizhu\flightdeck\work\doudizhu-mvp\artifacts\rollback-copy/MODIFIED_FILE
+
+RESULT: rollback-copy/MODIFIED_FILE matches rollback-copy/MODIFIED_FILE.baseline; primary MODIFIED_FILE remains changed
+EXIT STATUS: 0
+
+RESTORED BEHAVIOR/STATUS:
+The rollback copy restored the baseline source. The primary MODIFIED_FILE remains changed, and the working tree source remains on the modified branch.

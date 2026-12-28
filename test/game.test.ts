@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { createDeck } from '../src/cards.js';
+import { createDeck, takeCardsFromHand } from '../src/cards.js';
+import { analyzePlay } from '../src/rules.js';
 import { DoudizhuGame, RoomManager } from '../src/game.js';
 
 test('连续三轮无人叫地主后随机选择地主', async () => {
@@ -141,4 +142,23 @@ test('发出更新后的手牌后撤回上一条私聊手牌', async () => {
     retryAttempts.push(messageSeq);
   });
   assert.deepEqual(retryAttempts, [40, 40]);
+});
+
+test('玩家要不起后机器人从所有可压牌型中出牌数最多的牌型', async () => {
+  const deck = createDeck();
+  const game = new DoudizhuGame('100', '测试玩家', { timeoutMs: 10_000 });
+  game.phase = 'playing';
+  game.currentPlayer = 0;
+  game.landlordIndex = 1;
+  game.previousPlay = analyzePlay(takeCardsFromHand(deck, '3'));
+  game.lastPlayer = 2;
+  game.players[1].hand = takeCardsFromHand(deck, '4 4 4 4 5 5 6 6 7 7 8 8');
+  game.players[2].hand = takeCardsFromHand(deck, '3 3');
+
+  const events = await game.act('100', { type: 'pass' });
+  const botPlay = events.find((event) => event.type === 'played' && event.playerId === 'bot-1');
+
+  assert.equal(botPlay?.type === 'played' && botPlay.cards.length, 4);
+  assert.equal(botPlay?.type === 'played' && botPlay.cards.every((card) => card.rank === '4'), true);
+  game.dispose();
 });

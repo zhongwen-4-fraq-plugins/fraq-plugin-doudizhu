@@ -69,3 +69,17 @@ test('没有可用单张时辅助队友出最小对子，队友两张牌时仍�
   assert.equal(play?.kind, 'pair');
   assert.equal(play?.cards[0]?.rank, '4');
 });
+
+test('玩家要不起后机器人选择当前能出的最多张数牌型', () => {
+  const previousPlay = analyzePlay(cards('3'))!;
+  const hand = cards('4 4 4 4 5 5 6 6 7 7 8 8');
+  const play = findAiPlayForPlayer(hand, {
+    playerIndex: 0,
+    players: [{ hand }, { hand: cards('3') }, { hand: cards('4 5 6') }],
+    previousPlay,
+    preferMostCards: true,
+  });
+
+  assert.equal(play?.kind, 'bomb');
+  assert.equal(play?.cards.length, 4);
+});

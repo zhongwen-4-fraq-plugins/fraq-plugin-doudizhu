@@ -161,7 +161,7 @@ export class DoudizhuGame {
       return [{ type: 'message', text: '当前阶段不能使用这个指令。' }];
     }
     this.resetTimeout();
-    return this.advanceBots(events);
+    return this.advanceBots(events, true, action.type === 'pass');
   }
 
   private applyBid(playerIndex: number, level: 0 | 1 | 2 | 3, events: GameEvent[]): void {
@@ -267,7 +267,7 @@ export class DoudizhuGame {
     this.currentPlayer = nextPlayer(playerIndex);
   }
 
-  private async advanceBots(events: GameEvent[], includeTurnPrompt = true): Promise<GameEvent[]> {
+  private async advanceBots(events: GameEvent[], includeTurnPrompt = true, preferMostCards = false): Promise<GameEvent[]> {
     while (this.phase !== 'finished' && this.players[this.currentPlayer]!.kind === 'bot') {
       const playerIndex = this.currentPlayer;
       const player = this.players[playerIndex]!;
@@ -285,6 +285,7 @@ export class DoudizhuGame {
           previousPlay: this.previousPlay,
           lastPlayer: this.lastPlayer,
           random: this.options.random,
+          preferMostCards: preferMostCards && this.previousPlay !== undefined,
         });
         if (play) {
           this.applyPlay(playerIndex, play.cards.map((card) => card.label).join(' '), events);

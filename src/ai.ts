@@ -1,5 +1,5 @@
 import type { Card } from './cards';
-import { findAiPlay, findAiPlays, type Play } from './rules';
+import { findAiPlays, type Play } from './rules';
 
 export interface AiPlayerState {
   readonly hand: readonly Card[];
@@ -12,6 +12,7 @@ export interface AiPlayContext {
   readonly previousPlay?: Play;
   readonly lastPlayer?: number;
   readonly random?: () => number;
+  readonly preferMostCards?: boolean;
 }
 
 function getTeammateIndex(playerIndex: number, landlordIndex: number, playerCount: number): number | undefined {
@@ -38,8 +39,20 @@ function chooseSmallSupportPlay(candidates: readonly Play[], teammateHandSize: n
   return chooseRandom(candidates, random);
 }
 
+function chooseMostCards(candidates: readonly Play[]): Play | undefined {
+  return candidates.reduce<Play | undefined>((selected, candidate) => {
+    if (!selected || candidate.cards.length > selected.cards.length) return candidate;
+    if (candidate.cards.length === selected.cards.length && candidate.mainValue < selected.mainValue) return candidate;
+    return selected;
+  }, undefined);
+}
+
 export function findAiPlayForPlayer(hand: readonly Card[], context: AiPlayContext): Play | undefined {
-  const regularPlay = findAiPlay(hand, context.previousPlay);
+  const candidates = findAiPlays(hand, context.previousPlay);
+  if (candidates.length === 0) return undefined;
+  if (context.preferMostCards) return chooseMostCards(candidates);
+
+  const regularPlay = candidates[0];
   const landlordIndex = context.landlordIndex;
   if (landlordIndex === undefined || context.playerIndex === landlordIndex) return regularPlay;
 
@@ -52,7 +65,5 @@ export function findAiPlayForPlayer(hand: readonly Card[], context: AiPlayContex
   if (context.previousPlay && context.lastPlayer === teammateIndex) return undefined;
 
   const random = context.random ?? Math.random;
-  const candidates = findAiPlays(hand, context.previousPlay);
-  if (candidates.length === 0) return undefined;
   return chooseSmallSupportPlay(candidates, teammateHandSize, random);
 }

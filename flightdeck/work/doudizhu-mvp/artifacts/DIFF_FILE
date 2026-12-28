@@ -1,0 +1,138 @@
+diff --git a/src/ai.ts b/src/ai.ts
+index f5dfcbd..8c7401b 100644
+--- a/src/ai.ts
++++ b/src/ai.ts
+@@ -1,5 +1,5 @@
+ import type { Card } from './cards';
+-import { findAiPlay, findAiPlays, type Play } from './rules';
++import { findAiPlays, type Play } from './rules';
+
+ export interface AiPlayerState {
+   readonly hand: readonly Card[];
+@@ -12,6 +12,7 @@ export interface AiPlayContext {
+   readonly previousPlay?: Play;
+   readonly lastPlayer?: number;
+   readonly random?: () => number;
++  readonly preferMostCards?: boolean;
+ }
+
+ function getTeammateIndex(playerIndex: number, landlordIndex: number, playerCount: number): number | undefined {
+@@ -38,8 +39,20 @@ function chooseSmallSupportPlay(candidates: readonly Play[], teammateHandSize: n
+   return chooseRandom(candidates, random);
+ }
+
++function chooseMostCards(candidates: readonly Play[]): Play | undefined {
++  return candidates.reduce<Play | undefined>((selected, candidate) => {
++    if (!selected || candidate.cards.length > selected.cards.length) return candidate;
++    if (candidate.cards.length === selected.cards.length && candidate.mainValue < selected.mainValue) return candidate;
++    return selected;
++  }, undefined);
++}
++
+ export function findAiPlayForPlayer(hand: readonly Card[], context: AiPlayContext): Play | undefined {
+-  const regularPlay = findAiPlay(hand, context.previousPlay);
++  const candidates = findAiPlays(hand, context.previousPlay);
++  if (candidates.length === 0) return undefined;
++  if (context.preferMostCards) return chooseMostCards(candidates);
++
++  const regularPlay = candidates[0];
+   const landlordIndex = context.landlordIndex;
+   if (landlordIndex === undefined || context.playerIndex === landlordIndex) return regularPlay;
+
+@@ -52,7 +65,5 @@ export function findAiPlayForPlayer(hand: readonly Card[], context: AiPlayContex
+   if (context.previousPlay && context.lastPlayer === teammateIndex) return undefined;
+
+   const random = context.random ?? Math.random;
+-  const candidates = findAiPlays(hand, context.previousPlay);
+-  if (candidates.length === 0) return undefined;
+   return chooseSmallSupportPlay(candidates, teammateHandSize, random);
+ }
+diff --git a/src/game.ts b/src/game.ts
+index 68dcd46..f5141b0 100644
+--- a/src/game.ts
++++ b/src/game.ts
+@@ -161,7 +161,7 @@ export class DoudizhuGame {
+       return [{ type: 'message', text: '当前阶段不能使用这个指令。' }];
+     }
+     this.resetTimeout();
+-    return this.advanceBots(events);
++    return this.advanceBots(events, true, action.type === 'pass');
+   }
+
+   private applyBid(playerIndex: number, level: 0 | 1 | 2 | 3, events: GameEvent[]): void {
+@@ -267,7 +267,7 @@ export class DoudizhuGame {
+     this.currentPlayer = nextPlayer(playerIndex);
+   }
+
+-  private async advanceBots(events: GameEvent[], includeTurnPrompt = true): Promise<GameEvent[]> {
++  private async advanceBots(events: GameEvent[], includeTurnPrompt = true, preferMostCards = false): Promise<GameEvent[]> {
+     while (this.phase !== 'finished' && this.players[this.currentPlayer]!.kind === 'bot') {
+       const playerIndex = this.currentPlayer;
+       const player = this.players[playerIndex]!;
+@@ -285,6 +285,7 @@ export class DoudizhuGame {
+           previousPlay: this.previousPlay,
+           lastPlayer: this.lastPlayer,
+           random: this.options.random,
++          preferMostCards: preferMostCards && this.previousPlay !== undefined,
+         });
+         if (play) {
+           this.applyPlay(playerIndex, play.cards.map((card) => card.label).join(' '), events);
+diff --git a/test/ai.test.ts b/test/ai.test.ts
+index c04c74a..04f0815 100644
+--- a/test/ai.test.ts
++++ b/test/ai.test.ts
+@@ -69,3 +69,17 @@ test('没有可用单张时辅助队友出最小对子，队友两张牌时仍
+   assert.equal(play?.kind, 'pair');
+   assert.equal(play?.cards[0]?.rank, '4');
+ });
++
++test('玩家要不起后机器人选择当前能出的最多张数牌型', () => {
++  const previousPlay = analyzePlay(cards('3'))!;
++  const hand = cards('4 4 4 4 5 5 6 6 7 7 8 8');
++  const play = findAiPlayForPlayer(hand, {
++    playerIndex: 0,
++    players: [{ hand }, { hand: cards('3') }, { hand: cards('4 5 6') }],
++    previousPlay,
++    preferMostCards: true,
++  });
++
++  assert.equal(play?.kind, 'bomb');
++  assert.equal(play?.cards.length, 4);
++});
+diff --git a/test/game.test.ts b/test/game.test.ts
+index 693ab48..a7b197c 100644
+--- a/test/game.test.ts
++++ b/test/game.test.ts
+@@ -1,7 +1,8 @@
+ import assert from 'node:assert/strict';
+ import { test } from 'node:test';
+
+-import { createDeck } from '../src/cards.js';
++import { createDeck, takeCardsFromHand } from '../src/cards.js';
++import { analyzePlay } from '../src/rules.js';
+ import { DoudizhuGame, RoomManager } from '../src/game.js';
+
+ test('连续三轮无人叫地主后随机选择地主', async () => {
+@@ -142,3 +143,22 @@ test('发出更新后的手牌后撤回上一条私聊手牌', async () => {
+   });
+   assert.deepEqual(retryAttempts, [40, 40]);
+ });
++
++test('玩家要不起后机器人从所有可压牌型中出牌数最多的牌型', async () => {
++  const deck = createDeck();
++  const game = new DoudizhuGame('100', '测试玩家', { timeoutMs: 10_000 });
++  game.phase = 'playing';
++  game.currentPlayer = 0;
++  game.landlordIndex = 1;
++  game.previousPlay = analyzePlay(takeCardsFromHand(deck, '3'));
++  game.lastPlayer = 2;
++  game.players[1].hand = takeCardsFromHand(deck, '4 4 4 4 5 5 6 6 7 7 8 8');
++  game.players[2].hand = takeCardsFromHand(deck, '3 3');
++
++  const events = await game.act('100', { type: 'pass' });
++  const botPlay = events.find((event) => event.type === 'played' && event.playerId === 'bot-1');
++
++  assert.equal(botPlay?.type === 'played' && botPlay.cards.length, 4);
++  assert.equal(botPlay?.type === 'played' && botPlay.cards.every((card) => card.rank === '4'), true);
++  game.dispose();
++});
