@@ -112,8 +112,16 @@ test('注册信息写入 Kysely 数据库并在重启后保留', async () => {
 
       calls.length = 0;
       await send('叫地主');
-      await waitFor(() => sentMessages(calls, 'send_group_message').length >= 3);
-      const turnPrompt = sentMessages(calls, 'send_group_message').at(-1)!;
+      await waitFor(() =>
+        sentMessages(calls, 'send_group_message').some(
+          (message) => message.message[1]?.data?.text === ' 请选择你的加倍方式 [加倍/不加倍/超级加倍]',
+        ),
+      );
+      const turnMessages = sentMessages(calls, 'send_group_message');
+      const turnPrompt = turnMessages.find(
+        (message) => message.message[1]?.data?.text === ' 请选择你的加倍方式 [加倍/不加倍/超级加倍]',
+      )!;
+      assert.doesNotMatch(textOf(turnMessages), /成为地主，底牌已加入手牌/);
       assert.deepEqual(turnPrompt.message[0]?.data, { user_id: USER_ID });
       assert.equal(turnPrompt.message[1]?.data?.text, ' 请选择你的加倍方式 [加倍/不加倍/超级加倍]');
 

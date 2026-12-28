@@ -213,7 +213,6 @@ export class DoudizhuGame {
     landlord.hand = sortCards([...landlord.hand, ...this.bottom]);
     this.phase = 'doubling';
     this.currentPlayer = 0;
-    events.push({ type: 'message', text: `${playerLabel(landlord)}成为地主，底牌已加入手牌。请依次选择加倍方式。` });
     events.push({ type: 'hand', playerId: this.players[0].id, cards: this.players[0].hand, text: '你的地主手牌' });
   }
 
